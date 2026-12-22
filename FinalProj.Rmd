@@ -1,0 +1,66 @@
+---
+title: "Stat416 Final Project"
+author: "Nikolay Koltachev"
+output:
+  pdf_document:
+    latex_engine: xelatex
+fontsize: 12pt
+---
+
+\newpage
+
+i
+
+\newpage
+
+i
+
+\newpage
+
+i
+
+\newpage
+
+i
+
+\newpage
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(warning = FALSE, message = FALSE)
+library(readr)
+library(tidyverse)
+library(ggplot2)
+```
+
+```{r data import}
+# Import data first...
+wine_red <- 
+  read_delim("C:/Users/nik/OneDrive - University of Massachusetts/Documents/UMass/stats/stat_416/Final Project/data/winequality-red.csv", 
+             delim = ";", escape_double = FALSE, trim_ws = TRUE)
+# make high quality vs low quality vars
+wine_red_q <- wine_red |>
+  mutate(q = if_else(quality >= 6, 1, 0)) 
+# split dataset
+H <- wine_red_q |> 
+  filter(q == 1) |> 
+  select(quality, pH)
+L <- wine_red_q |> 
+  filter(q == 0) |> 
+  select(quality, pH)
+```
+
+```{r overview}
+# Below is the code for our graph from the Overview section:
+pH <- ggplot(data = wine_red_q) +
+  geom_histogram(aes(x = pH), bins = 20, color = "black", fill = "darkgrey") + 
+  theme_minimal() + 
+  facet_grid(~hq,
+             labeller = as_labeller(c(`0` = "Low Quality (n=744)",
+                                      `1` = "High Quality (n=855)")))
+```
+
+```{r}
+# The code below gives us our H bar, L bar, our CI, 
+# and the results of our hypothesis test:
+t.test(H$pH, L$pH, var.equal = FALSE, mu = 0)
+```
